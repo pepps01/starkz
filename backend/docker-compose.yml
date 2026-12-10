@@ -1,0 +1,20 @@
+# Local development dependencies for the Starz exchange.
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: starz-postgres
+    environment:
+      POSTGRES_USER: starz
+      POSTGRES_PASSWORD: starz_dev_password
+      POSTGRES_DB: starz
+    ports:
+      - "${STARZ_PG_PORT:-5433}:5432"   # override with STARZ_PG_PORT if 5433 is taken
+    volumes:
+      - starz-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U starz -d starz"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+volumes:
+  starz-pgdata:

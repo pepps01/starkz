@@ -1,0 +1,24 @@
+# Render Blueprint — Starz API (free tier).
+# Render dashboard → New → Blueprint → pick this repo. You'll be prompted for the
+# `sync: false` values (DATABASE_URL, STARZ_ALLOWED_ORIGINS).
+services:
+  - type: web
+    name: starz-api
+    runtime: docker
+    plan: free
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: STARZ_ENV
+        value: production
+      - key: STARZ_SECRET_KEY
+        generateValue: true # never change after first deploy: it encrypts stored TOTP secrets
+      - key: DATABASE_URL
+        sync: false # your existing free Postgres URL (Neon/Supabase/etc), with sslmode=require
+      - key: STARZ_ALLOWED_ORIGINS
+        sync: false # e.g. https://starz.vercel.app (comma-separated, no trailing slash)
+      - key: STARZ_DB_MAX_CONNS
+        value: "5"
